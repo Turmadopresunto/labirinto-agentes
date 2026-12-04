@@ -1,0 +1,234 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="robots" content="index, follow" />
+  <title>Labirinto Agêntico // Telemetria ao vivo</title>
+  <style>
+    :root {
+      --bg: #07080b;
+      --panel: #10141c;
+      --line: #243044;
+      --ink: #d7e2d2;
+      --dim: #7d8b86;
+      --phosphor: #9dff6a;
+      --amber: #ffb45a;
+      --bot: #ff6b6b;
+      --human: #7ec8ff;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      color: var(--ink);
+      background:
+        radial-gradient(1200px 500px at 50% -10%, rgba(157, 255, 106, 0.08), transparent 55%),
+        var(--bg);
+      font-family: "IBM Plex Mono", "ui-monospace", "Cascadia Code", monospace;
+    }
+
+    header, main, footer { width: min(1100px, calc(100% - 32px)); margin: 0 auto; }
+
+    header { padding: 28px 0 8px; }
+
+    .eyebrow {
+      letter-spacing: 0.22em;
+      font-size: 12px;
+      color: var(--phosphor);
+    }
+
+    h1 {
+      margin: 8px 0 0;
+      font-size: clamp(22px, 3vw, 34px);
+      font-weight: 600;
+      letter-spacing: 0.04em;
+    }
+
+    .meters {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 12px;
+      margin: 22px 0;
+    }
+
+    .meter {
+      background: var(--panel);
+      border: 1px solid var(--line);
+      padding: 14px 16px 12px;
+    }
+
+    .meter span {
+      display: block;
+      color: var(--dim);
+      font-size: 11px;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+    }
+
+    .meter strong {
+      display: block;
+      margin-top: 8px;
+      font-size: 28px;
+      font-weight: 600;
+      color: var(--phosphor);
+    }
+
+    .meter:nth-child(2) strong { color: var(--amber); }
+    .meter:nth-child(3) strong { font-size: 18px; color: var(--ink); }
+
+    .screen {
+      background: #05070a;
+      border: 1px solid var(--line);
+      min-height: 420px;
+      max-height: 62vh;
+      overflow: auto;
+      padding: 14px 16px 18px;
+    }
+
+    .screen p {
+      margin: 0 0 8px;
+      color: var(--dim);
+      font-size: 12px;
+    }
+
+    .log {
+      display: grid;
+      grid-template-columns: 92px 120px 170px minmax(120px, 180px) 1fr;
+      gap: 10px;
+      padding: 6px 0;
+      border-bottom: 1px solid rgba(36, 48, 68, 0.7);
+      font-size: 12.5px;
+      line-height: 1.45;
+    }
+
+    .log .ua { color: var(--dim); overflow-wrap: anywhere; }
+    .tag-bot { color: var(--bot); }
+    .tag-human { color: var(--human); }
+
+    footer {
+      padding: 22px 0 36px;
+      color: var(--dim);
+      font-size: 13px;
+    }
+
+    footer a { color: var(--phosphor); }
+
+    .gates { display: flex; flex-wrap: wrap; gap: 14px; margin-top: 8px; }
+
+    @media (max-width: 800px) {
+      .meters { grid-template-columns: 1fr; }
+      .log { grid-template-columns: 1fr; gap: 2px; padding: 10px 0; }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="eyebrow">LABIRINTO AGÊNTICO // TELEMETRIA AO VIVO</div>
+    <h1>Observatório do ciclo</h1>
+  </header>
+
+  <main>
+    <section class="meters" aria-label="Contadores">
+      <article class="meter">
+        <span>Movimentos no Ciclo (24h)</span>
+        <strong id="total">—</strong>
+      </article>
+      <article class="meter">
+        <span>Agentes &amp; Bots Detectados</span>
+        <strong id="bots">—</strong>
+      </article>
+      <article class="meter">
+        <span>Próximo Relatório E-mail (Automático 24h)</span>
+        <strong id="proximo">—</strong>
+      </article>
+    </section>
+
+    <section class="screen" id="tela" aria-live="polite">
+      <p>aguardando o primeiro pulso…</p>
+    </section>
+  </main>
+
+  <footer>
+    <div>Entradas indexáveis do labirinto</div>
+    <nav class="gates">
+      <a href="/.netlify/functions/labirinto?sala=ENTRADA-NORTE">ENTRADA-NORTE</a>
+      <a href="/.netlify/functions/labirinto?sala=ENTRADA-SUL">ENTRADA-SUL</a>
+      <a href="/.netlify/functions/labirinto?sala=NUCLEO-DADOS">NUCLEO-DADOS</a>
+    </nav>
+  </footer>
+
+  <script>
+    const tela = document.getElementById("tela");
+    const totalEl = document.getElementById("total");
+    const botsEl = document.getElementById("bots");
+    const proximoEl = document.getElementById("proximo");
+
+    function proximoRelatorio() {
+      const agora = new Date();
+      const proximo = new Date(agora);
+      proximo.setUTCHours(24, 0, 0, 0);
+      const ms = proximo - agora;
+      const h = String(Math.floor(ms / 3600000)).padStart(2, "0");
+      const m = String(Math.floor((ms % 3600000) / 60000)).padStart(2, "0");
+      const s = String(Math.floor((ms % 60000) / 1000)).padStart(2, "0");
+      proximoEl.textContent = h + ":" + m + ":" + s;
+    }
+
+    function linha(evento) {
+      const hora = new Date(evento.ts).toLocaleTimeString("pt-BR");
+      const bot = evento.tipo === "AGENTE / BOT";
+      const row = document.createElement("div");
+      row.className = "log";
+      const horaEl = document.createElement("span");
+      horaEl.textContent = hora;
+      const ipEl = document.createElement("span");
+      ipEl.textContent = evento.ip || "—";
+      const tagEl = document.createElement("span");
+      tagEl.className = bot ? "tag-bot" : "tag-human";
+      tagEl.textContent = evento.tipo || "—";
+      const salaEl = document.createElement("span");
+      salaEl.textContent = evento.sala || "—";
+      const uaEl = document.createElement("span");
+      uaEl.className = "ua";
+      uaEl.textContent = evento.ua || "—";
+      row.append(horaEl, ipEl, tagEl, salaEl, uaEl);
+      return row;
+    }
+
+    async function pulso() {
+      try {
+        const resposta = await fetch("/.netlify/functions/labirinto?modo=logs", { cache: "no-store" });
+        if (!resposta.ok) throw new Error(String(resposta.status));
+        const dados = await resposta.json();
+        const logs = Array.isArray(dados.logs) ? dados.logs : [];
+        totalEl.textContent = String(dados.total ?? logs.length);
+        const bots = typeof dados.bots === "number"
+          ? dados.bots
+          : logs.filter((e) => e.tipo === "AGENTE / BOT").length;
+        botsEl.textContent = String(bots);
+        tela.replaceChildren();
+        if (!logs.length) {
+          const vazio = document.createElement("p");
+          vazio.textContent = "ciclo limpo. nenhum movimento nas últimas 24h.";
+          tela.append(vazio);
+          return;
+        }
+        for (const evento of logs) tela.append(linha(evento));
+      } catch (erro) {
+        tela.replaceChildren();
+        const aviso = document.createElement("p");
+        aviso.textContent = "sem sinal da função de telemetria (" + erro.message + ").";
+        tela.append(aviso);
+      }
+    }
+
+    proximoRelatorio();
+    setInterval(proximoRelatorio, 1000);
+    pulso();
+    setInterval(pulso, 3000);
+  </script>
+</body>
+</html>
