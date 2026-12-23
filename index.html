@@ -1,0 +1,720 @@
+<!doctype html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="color-scheme" content="light" />
+    <meta name="description" content="A Chave do Dia: escolha 0 ou 1, gire a chave dourada e receba uma frase, uma cor, um número e um desafio leve para hoje." />
+    <link rel="icon" href="data:," />
+    <title>A Chave do Dia</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;600;700;800&family=Nunito:ital,wght@0,400;0,600;0,700;0,800;1,600&display=swap" rel="stylesheet" />
+    <style>
+      :root {
+        --sky-1: #1f9fe0;
+        --sky-2: #6fd0f5;
+        --sky-3: #d8f4ff;
+        --sun: #ffb703;
+        --orange: #f97316;
+        --orange-deep: #ea580c;
+        --gold: #f5b301;
+        --gold-soft: #ffe9a8;
+        --green: #2fae4e;
+        --green-deep: #1c7a38;
+        --ink: #173a4d;
+        --ink-soft: #3d6478;
+        --paper: #fffdf6;
+        --line: #f3dfae;
+        --radius: 22px;
+      }
+      * { box-sizing: border-box; }
+      html { scroll-behavior: smooth; }
+      body {
+        margin: 0;
+        font-family: "Nunito", system-ui, sans-serif;
+        color: var(--ink);
+        background: linear-gradient(180deg, var(--sky-1) 0, var(--sky-2) 340px, var(--sky-3) 640px, #fff6dd 1100px, #fffdf6 100%);
+        overflow-x: hidden;
+        padding-bottom: max(env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px));
+      }
+      button, input { font: inherit; }
+      button { cursor: pointer; }
+      :focus-visible { outline: 3px solid var(--orange-deep); outline-offset: 3px; border-radius: 8px; }
+
+      /* ---------- céu ---------- */
+      .sky { position: relative; max-width: 1080px; margin: 0 auto; padding: 28px 20px 0; overflow: clip; }
+      .sun-wrap { position: absolute; top: -46px; right: -30px; width: 230px; height: 230px; pointer-events: none; }
+      .sun-rays { width: 100%; height: 100%; animation: girar-sol 70s linear infinite; transform-origin: 50% 50%; }
+      @keyframes girar-sol { to { transform: rotate(360deg); } }
+      .cloud { position: absolute; background: #fff; border-radius: 999px; opacity: .92; pointer-events: none; }
+      .cloud::before, .cloud::after { content: ""; position: absolute; background: #fff; border-radius: 50%; }
+      .cloud-a { width: 130px; height: 38px; top: 66px; left: -24px; animation: deriva 26s ease-in-out infinite alternate; }
+      .cloud-a::before { width: 58px; height: 58px; top: -30px; left: 18px; }
+      .cloud-a::after { width: 42px; height: 42px; top: -20px; right: 16px; }
+      .cloud-b { width: 92px; height: 28px; top: 168px; right: 6%; opacity: .75; animation: deriva 34s ease-in-out infinite alternate-reverse; }
+      .cloud-b::before { width: 42px; height: 42px; top: -22px; left: 14px; }
+      .cloud-b::after { width: 30px; height: 30px; top: -14px; right: 12px; }
+      @keyframes deriva { from { transform: translateX(0); } to { transform: translateX(46px); } }
+
+      .hero { position: relative; text-align: center; padding: 34px 8px 8px; }
+      .date-line {
+        display: inline-block; margin: 0 0 14px; padding: 7px 16px;
+        background: rgba(255,255,255,.82); border-radius: 999px;
+        font-weight: 800; font-size: .92rem; color: var(--ink-soft);
+      }
+      h1 {
+        font-family: "Baloo 2", "Nunito", sans-serif;
+        font-size: clamp(2.9rem, 9vw, 5.4rem);
+        line-height: .98; margin: 0; font-weight: 800; letter-spacing: -.01em;
+        color: #fff;
+        text-shadow: 0 3px 0 rgba(234,88,12,.55), 0 10px 28px rgba(14,90,130,.35);
+      }
+      h1 .dourado { color: var(--gold-soft); }
+      .tagline {
+        margin: 16px auto 0; max-width: 560px;
+        font-size: clamp(1.08rem, 3.4vw, 1.32rem); font-weight: 700; line-height: 1.45;
+        color: #083b57;
+      }
+      .tagline em { color: var(--orange-deep); font-style: normal; }
+
+      /* ---------- palco da chave ---------- */
+      .stage { position: relative; max-width: 720px; margin: 30px auto 0; padding: 0 16px; }
+      .portal {
+        position: relative;
+        background: var(--paper);
+        border: 3px solid var(--line);
+        border-radius: 190px 190px var(--radius) var(--radius);
+        padding: 44px 26px 30px;
+        box-shadow: 0 24px 50px rgba(14,90,130,.28);
+        text-align: center;
+      }
+      .portal::before {
+        content: ""; position: absolute; inset: 12px;
+        border: 2px dashed #f6cf6b; border-radius: 178px 178px 16px 16px;
+        pointer-events: none;
+      }
+      .portal > * { position: relative; }
+      .step-label { font-family: "Baloo 2", sans-serif; font-weight: 700; font-size: 1.14rem; margin: 0 0 6px; color: var(--ink); }
+      .step-hint { margin: 0 0 16px; color: var(--ink-soft); font-weight: 600; font-size: .98rem; }
+      .question {
+        width: 100%; min-height: 56px; padding: 14px 18px;
+        border: 2px solid #bfe6f7; border-radius: 16px;
+        background: #f2fbff; color: var(--ink);
+        font-size: 1.05rem; font-weight: 600; text-align: center;
+      }
+      .question::placeholder { color: #7fa8ba; }
+      .question:focus { outline: none; border-color: var(--sky-1); background: #fff; }
+
+      .choices { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; margin: 26px 0 6px; }
+      .choice {
+        min-height: 92px; padding: 12px 8px;
+        border-radius: 20px; border: 3px solid #d9eef8;
+        background: #f2fbff; color: var(--ink);
+        transition: transform .15s ease, background .15s ease, border-color .15s ease, box-shadow .15s ease;
+      }
+      .choice .num { display: block; font-family: "Baloo 2", sans-serif; font-size: 2.3rem; font-weight: 800; line-height: 1; }
+      .choice .word { display: block; margin-top: 4px; font-weight: 800; letter-spacing: .14em; text-transform: uppercase; font-size: .85rem; color: var(--ink-soft); }
+      .choice:hover { transform: translateY(-2px); }
+      .choice[aria-pressed="true"] {
+        background: linear-gradient(160deg, #ffb703, #f97316);
+        border-color: var(--orange-deep); color: #fff;
+        box-shadow: 0 12px 26px rgba(249,115,22,.42);
+      }
+      .choice[aria-pressed="true"] .word { color: #fff3d6; }
+
+      .key-zone { position: relative; margin: 18px auto 4px; width: 210px; height: 210px; }
+      .key-glow {
+        position: absolute; inset: 6px; border-radius: 50%;
+        background: radial-gradient(circle, rgba(255,205,60,.75) 0, rgba(255,205,60,.28) 55%, rgba(255,205,60,0) 72%);
+        animation: pulso 2.6s ease-in-out infinite;
+      }
+      @keyframes pulso { 0%,100% { transform: scale(.94); opacity: .8; } 50% { transform: scale(1.05); opacity: 1; } }
+      .key-btn {
+        position: absolute; inset: 0; background: none; border: 0; padding: 0;
+        display: grid; place-items: center; min-height: 44px;
+      }
+      .key-svg { width: 178px; height: 178px; filter: drop-shadow(0 10px 14px rgba(180,110,0,.4)); transform-origin: 50% 38%; }
+      .key-btn:hover .key-svg { transform: rotate(-6deg); }
+      .key-svg { transition: transform .25s ease; }
+      .key-svg.girando { animation: girar-chave 1.15s cubic-bezier(.2,.7,.25,1) forwards; }
+      @keyframes girar-chave {
+        0% { transform: rotate(0deg) scale(1); }
+        35% { transform: rotate(300deg) scale(1.1); }
+        70% { transform: rotate(660deg) scale(1.06); }
+        100% { transform: rotate(720deg) scale(1); }
+      }
+      .spark {
+        position: absolute; left: 50%; top: 44%; width: 9px; height: 9px;
+        border-radius: 50%; pointer-events: none; z-index: 3;
+        animation: faisca .95s ease-out forwards;
+      }
+      @keyframes faisca {
+        0% { transform: translate(-50%,-50%) scale(1); opacity: 1; }
+        100% { transform: translate(calc(-50% + var(--dx)), calc(-50% + var(--dy))) scale(.2); opacity: 0; }
+      }
+      .spin-btn {
+        margin-top: 10px; min-height: 60px; padding: 14px 38px;
+        border: 0; border-radius: 999px;
+        background: linear-gradient(160deg, #ffb703, #f97316);
+        color: #fff; font-family: "Baloo 2", sans-serif; font-size: 1.3rem; font-weight: 800;
+        box-shadow: 0 14px 30px rgba(249,115,22,.45), inset 0 -3px 0 rgba(154,52,18,.45);
+        transition: transform .15s ease, box-shadow .15s ease;
+      }
+      .spin-btn:hover { transform: translateY(-2px) scale(1.02); }
+      .spin-btn:active { transform: scale(.98); }
+      .spin-btn:disabled { opacity: .65; cursor: wait; transform: none; }
+      .spin-count { margin: 14px 0 0; color: var(--ink-soft); font-weight: 700; font-size: .92rem; min-height: 1.2em; }
+
+      /* ---------- resultado ---------- */
+      .result { max-width: 720px; margin: 26px auto 0; padding: 0 16px; }
+      .result-card {
+        background: var(--paper); border: 3px solid var(--line); border-radius: var(--radius);
+        padding: 28px 26px; box-shadow: 0 18px 40px rgba(14,90,130,.18);
+        text-align: center;
+      }
+      .result-empty { color: var(--ink-soft); font-weight: 700; font-size: 1.05rem; margin: 6px 0; }
+      .verdict {
+        display: inline-block; padding: 8px 22px; border-radius: 999px;
+        font-family: "Baloo 2", sans-serif; font-weight: 800; font-size: 1.15rem; letter-spacing: .06em;
+        color: #fff; background: var(--green);
+      }
+      .verdict.nao { background: var(--sky-1); }
+      .phrase {
+        font-family: "Baloo 2", sans-serif; font-weight: 700;
+        font-size: clamp(1.55rem, 5.4vw, 2.15rem); line-height: 1.28;
+        margin: 20px auto 8px; max-width: 560px; color: var(--ink);
+      }
+      .theme-line { margin: 0; color: var(--orange-deep); font-weight: 800; text-transform: uppercase; letter-spacing: .12em; font-size: .82rem; }
+      .gifts { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; margin-top: 24px; }
+      .gift { background: #fff6dd; border: 2px solid var(--line); border-radius: 16px; padding: 16px 10px; }
+      .gift .gift-label { display: block; font-size: .78rem; font-weight: 800; letter-spacing: .12em; text-transform: uppercase; color: var(--ink-soft); }
+      .gift .gift-value { display: block; margin-top: 7px; font-family: "Baloo 2", sans-serif; font-weight: 800; font-size: 1.22rem; line-height: 1.2; }
+      .gift .gift-sub { display: block; margin-top: 4px; font-size: .88rem; font-weight: 600; color: var(--ink-soft); line-height: 1.35; }
+      .swatch { display: block; width: 34px; height: 34px; border-radius: 50%; margin: 8px auto 2px; border: 3px solid #fff; box-shadow: 0 3px 10px rgba(0,0,0,.22); }
+      .challenge {
+        margin-top: 14px; background: #e9f9ee; border: 2px solid #b9e8c6; border-radius: 16px;
+        padding: 16px 18px; text-align: left; display: flex; gap: 14px; align-items: flex-start;
+      }
+      .challenge svg { flex: 0 0 auto; margin-top: 2px; }
+      .challenge p { margin: 0; font-weight: 700; line-height: 1.5; }
+      .challenge .challenge-label { display: block; font-size: .78rem; font-weight: 800; letter-spacing: .12em; text-transform: uppercase; color: var(--green-deep); margin-bottom: 3px; }
+      .share-row { display: flex; flex-wrap: wrap; gap: 12px; justify-content: center; margin-top: 22px; }
+      .share-btn {
+        min-height: 52px; padding: 12px 24px; border-radius: 999px;
+        font-weight: 800; font-size: 1rem; text-decoration: none;
+        display: inline-flex; align-items: center; gap: 9px;
+        transition: transform .15s ease;
+      }
+      .share-btn:hover { transform: translateY(-2px); }
+      .share-copy { border: 3px solid var(--orange); background: #fff; color: var(--orange-deep); }
+      .share-wa { border: 3px solid var(--green); background: var(--green); color: #fff; }
+      .copy-feedback { margin: 12px 0 0; min-height: 1.3em; font-weight: 800; color: var(--green-deep); }
+      .tomorrow { margin: 18px 0 0; color: var(--ink-soft); font-weight: 700; line-height: 1.55; }
+      .tomorrow strong { color: var(--orange-deep); }
+      .reveal { animation: surgir .6s cubic-bezier(.2,.9,.3,1.2) both; }
+      @keyframes surgir { from { opacity: 0; transform: translateY(22px) scale(.98); } to { opacity: 1; transform: none; } }
+
+      /* ---------- colinas ---------- */
+      .hills { display: block; width: 100%; margin-top: 44px; }
+
+      /* ---------- seções ---------- */
+      .below { background: #fffdf6; }
+      .wrap { max-width: 860px; margin: 0 auto; padding: 54px 20px 10px; }
+      h2 {
+        font-family: "Baloo 2", sans-serif; font-size: clamp(1.7rem, 5vw, 2.3rem);
+        margin: 0 0 10px; line-height: 1.15; color: var(--ink);
+      }
+      h2 .accent { color: var(--orange-deep); }
+      .section-intro { margin: 0 0 26px; color: var(--ink-soft); font-weight: 600; font-size: 1.05rem; line-height: 1.6; max-width: 640px; }
+      .steps { list-style: none; margin: 0; padding: 0; display: grid; gap: 0; }
+      .steps li {
+        display: flex; gap: 18px; align-items: flex-start;
+        padding: 20px 4px; border-top: 2px solid #f7e8c3;
+      }
+      .steps li:last-child { border-bottom: 2px solid #f7e8c3; }
+      .step-num {
+        flex: 0 0 auto; width: 48px; height: 48px; border-radius: 50%;
+        display: grid; place-items: center;
+        font-family: "Baloo 2", sans-serif; font-weight: 800; font-size: 1.35rem; color: #fff;
+      }
+      .steps h3 { margin: 4px 0 4px; font-family: "Baloo 2", sans-serif; font-size: 1.22rem; }
+      .steps p { margin: 0; color: var(--ink-soft); font-weight: 600; line-height: 1.55; }
+
+      .money { background: linear-gradient(180deg, #fff6dd, #ffeec2); border-top: 3px solid var(--line); margin-top: 54px; }
+      .money .wrap { padding-bottom: 54px; }
+      .routes { list-style: none; margin: 0; padding: 0; display: grid; gap: 14px; }
+      .routes li {
+        background: #fff; border: 2px solid var(--line); border-radius: 18px;
+        padding: 20px 22px; display: flex; gap: 18px; align-items: flex-start;
+      }
+      .route-badge {
+        flex: 0 0 auto; padding: 6px 13px; border-radius: 999px;
+        font-size: .78rem; font-weight: 800; letter-spacing: .08em; text-transform: uppercase;
+        background: #fff1cf; color: #92580a; margin-top: 3px; white-space: nowrap;
+      }
+      .routes h3 { margin: 0 0 4px; font-family: "Baloo 2", sans-serif; font-size: 1.22rem; }
+      .routes p { margin: 0; color: var(--ink-soft); font-weight: 600; line-height: 1.55; }
+      .honest {
+        margin: 24px 0 0; padding: 18px 20px; border-radius: 16px;
+        background: #fff; border: 2px dashed #f0b429;
+        font-weight: 700; line-height: 1.6; color: var(--ink);
+      }
+      footer { background: #fffdf6; padding: 34px 20px 44px; text-align: center; }
+      footer p { margin: 0 auto; max-width: 600px; color: var(--ink-soft); font-weight: 600; line-height: 1.6; font-size: .95rem; }
+      footer .brand { font-family: "Baloo 2", sans-serif; font-weight: 800; color: var(--orange-deep); font-size: 1.1rem; margin-bottom: 8px; }
+
+      @media (max-width: 560px) {
+        .sun-wrap { width: 168px; height: 168px; top: -34px; right: -44px; }
+        .cloud-a { top: 108px; }
+        .portal { padding: 38px 18px 26px; border-radius: 150px 150px var(--radius) var(--radius); }
+        .gifts { grid-template-columns: 1fr 1fr; }
+        .gift-wide { grid-column: 1 / -1; }
+        .routes li { flex-direction: column; gap: 10px; }
+        .share-btn { flex: 1 1 100%; justify-content: center; }
+      }
+      @media (prefers-reduced-motion: reduce) {
+        *, *::before, *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; }
+        html { scroll-behavior: auto; }
+      }
+    </style>
+  </head>
+  <body>
+    <div class="sky">
+      <div class="sun-wrap" aria-hidden="true">
+        <svg class="sun-rays" viewBox="0 0 200 200">
+          <g fill="#ffd23f" opacity=".85">
+            <path d="M100 2 L112 52 L88 52 Z"/><path d="M100 198 L112 148 L88 148 Z"/>
+            <path d="M2 100 L52 88 L52 112 Z"/><path d="M198 100 L148 88 L148 112 Z"/>
+            <path d="M31 31 L66 58 L50 74 Z"/><path d="M169 169 L134 142 L150 126 Z"/>
+            <path d="M169 31 L142 66 L126 50 Z"/><path d="M31 169 L58 134 L74 150 Z"/>
+          </g>
+          <circle cx="100" cy="100" r="46" fill="#ffb703"/>
+          <circle cx="100" cy="100" r="38" fill="#ffc93c"/>
+        </svg>
+      </div>
+      <div class="cloud cloud-a" aria-hidden="true"></div>
+      <div class="cloud cloud-b" aria-hidden="true"></div>
+
+      <header class="hero">
+        <p class="date-line" id="todayLine">Hoje é um bom dia para escolher</p>
+        <h1>A Chave<br />do <span class="dourado">Dia</span></h1>
+        <p class="tagline">O <em>talvez</em> é só a espera da escolha. Pergunte, escolha <em>0 ou 1</em>, gire a chave dourada e receba a frase que abre o seu dia.</p>
+      </header>
+    </div>
+
+    <main>
+      <section class="stage" aria-label="Girar a chave do dia">
+        <div class="portal">
+          <p class="step-label">1 · Qual é a sua pergunta?</p>
+          <p class="step-hint">Pode escrever ou só pensar nela. Ninguém vê, é só entre você e a chave.</p>
+          <input class="question" id="question" type="text" maxlength="120" autocomplete="off"
+                 placeholder="Ex.: devo começar hoje?" aria-label="Sua pergunta (opcional)" />
+
+          <p class="step-label" style="margin-top:26px">2 · Escolha com o coração</p>
+          <p class="step-hint">Sem pensar muito: o primeiro número que chamar é o seu.</p>
+          <div class="choices" role="group" aria-label="Escolha 0 ou 1">
+            <button class="choice" id="choice0" type="button" aria-pressed="false">
+              <span class="num">0</span><span class="word">Não · pausar</span>
+            </button>
+            <button class="choice" id="choice1" type="button" aria-pressed="true">
+              <span class="num">1</span><span class="word">Sim · avançar</span>
+            </button>
+          </div>
+
+          <div class="key-zone" id="keyZone">
+            <div class="key-glow" aria-hidden="true"></div>
+            <button class="key-btn" id="keyBtn" type="button" aria-label="Girar a chave dourada">
+              <svg class="key-svg" id="keySvg" viewBox="0 0 200 200" aria-hidden="true">
+                <defs>
+                  <linearGradient id="ouro" x1="0" y1="0" x2="1" y2="1">
+                    <stop offset="0" stop-color="#ffe27a"/>
+                    <stop offset=".45" stop-color="#f5b301"/>
+                    <stop offset="1" stop-color="#d97706"/>
+                  </linearGradient>
+                </defs>
+                <circle cx="100" cy="66" r="40" fill="none" stroke="url(#ouro)" stroke-width="17"/>
+                <circle cx="100" cy="66" r="13" fill="#fff3cf" stroke="url(#ouro)" stroke-width="6"/>
+                <rect x="92" y="98" width="16" height="72" rx="8" fill="url(#ouro)"/>
+                <rect x="92" y="138" width="34" height="14" rx="7" fill="url(#ouro)"/>
+                <rect x="92" y="160" width="26" height="14" rx="7" fill="url(#ouro)"/>
+                <circle cx="82" cy="48" r="6" fill="#fff8dd" opacity=".9"/>
+              </svg>
+            </button>
+          </div>
+
+          <button class="spin-btn" id="spinBtn" type="button">Girar a chave</button>
+          <p class="spin-count" id="spinCount" aria-live="polite"></p>
+        </div>
+      </section>
+
+      <section class="result" aria-label="Resultado do dia">
+        <div class="result-card" id="resultCard" aria-live="polite">
+          <p class="result-empty">Sua chave ainda não girou hoje.<br />A porta está esperando, com o sol do outro lado.</p>
+        </div>
+      </section>
+
+      <svg class="hills" viewBox="0 0 1440 190" preserveAspectRatio="none" aria-hidden="true" style="height:120px">
+        <path d="M0 110 Q 260 30 560 84 T 1120 70 T 1440 96 L1440 190 L0 190 Z" fill="#57c96b"/>
+        <path d="M0 150 Q 320 84 700 128 T 1440 132 L1440 190 L0 190 Z" fill="#2fae4e"/>
+        <g>
+          <circle cx="140" cy="140" r="7" fill="#ff7ab6"/><circle cx="140" cy="140" r="3" fill="#fff3cf"/>
+          <circle cx="330" cy="122" r="6" fill="#ffd23f"/><circle cx="330" cy="122" r="2.6" fill="#f97316"/>
+          <circle cx="520" cy="148" r="7" fill="#ffffff"/><circle cx="520" cy="148" r="3" fill="#ffd23f"/>
+          <circle cx="760" cy="126" r="6" fill="#ff7ab6"/><circle cx="760" cy="126" r="2.6" fill="#fff3cf"/>
+          <circle cx="980" cy="150" r="7" fill="#ffd23f"/><circle cx="980" cy="150" r="3" fill="#f97316"/>
+          <circle cx="1180" cy="128" r="6" fill="#ffffff"/><circle cx="1180" cy="128" r="2.6" fill="#ff7ab6"/>
+          <circle cx="1340" cy="152" r="7" fill="#ff9e57"/><circle cx="1340" cy="152" r="3" fill="#fff3cf"/>
+        </g>
+      </svg>
+
+      <div class="below">
+        <section class="wrap" aria-labelledby="como-funciona">
+          <h2 id="como-funciona">Como funciona <span class="accent">a brincadeira</span></h2>
+          <p class="section-intro">É entretenimento leve para começar o dia em movimento: uma pergunta, uma escolha e uma frase para carregar no bolso. A mesma pergunta, no mesmo dia, abre a mesma porta — amanhã, uma chave novinha espera por você.</p>
+          <ol class="steps">
+            <li>
+              <span class="step-num" style="background:#f97316">1</span>
+              <div>
+                <h3>Pergunte</h3>
+                <p>Escreva a pergunta que está rondando a sua cabeça, ou guarde ela só no pensamento. A chave não julga pergunta nenhuma.</p>
+              </div>
+            </li>
+            <li>
+              <span class="step-num" style="background:#1f9fe0">2</span>
+              <div>
+                <h3>Escolha 0 ou 1</h3>
+                <p>1 é o sim que avança; 0 é o não que pausa e protege. Os dois abrem portas — só muda o caminho do dia.</p>
+              </div>
+            </li>
+            <li>
+              <span class="step-num" style="background:#2fae4e">3</span>
+              <div>
+                <h3>Gire e receba</h3>
+                <p>Uma frase poética, a cor do dia, um número e um desafio leve. Copie, mande para alguém querido e volte amanhã para a próxima chave.</p>
+              </div>
+            </li>
+          </ol>
+        </section>
+
+        <section class="money" aria-labelledby="lucrar">
+          <div class="wrap">
+            <h2 id="lucrar">E como isso pode <span class="accent">lucrar sozinho?</span></h2>
+            <p class="section-intro">A ideia é um site que trabalha no dia a dia sem atendimento a clientes: a pessoa entra, gira, compartilha e volta amanhã. O conteúdo novo entra em lotes, de tempos em tempos — não exige presença diária. Os caminhos de receita, em ordem de entrada:</p>
+            <ul class="routes">
+              <li>
+                <span class="route-badge">Primeiro</span>
+                <div>
+                  <h3>Anúncios leves</h3>
+                  <p>Com visitas diárias e gente voltando todo dia, um anúncio discreto abaixo do resultado já pode gerar uma renda passiva pequena e constante.</p>
+                </div>
+              </li>
+              <li>
+                <span class="route-badge">Depois</span>
+                <div>
+                  <h3>Produto digital barato</h3>
+                  <p>Um baralho digital com 30 dias de chaves, frases e desafios, ou um pôster bonito da frase do mês. Preço baixo, venda automática, entrega imediata.</p>
+                </div>
+              </li>
+              <li>
+                <span class="route-badge">Depois</span>
+                <div>
+                  <h3>Afiliados que combinam</h3>
+                  <p>Livros, plantas, itens de bem-estar e papelaria bonita indicados com honestidade, só o que conversa com o clima leve do site.</p>
+                </div>
+              </li>
+              <li>
+                <span class="route-badge">Futuro</span>
+                <div>
+                  <h3>Versão premium</h3>
+                  <p>Chave personalizada com o nome da pessoa, temas especiais (amor, prosperidade, boa sorte), histórico das suas chaves e nada de anúncios.</p>
+                </div>
+              </li>
+            </ul>
+            <p class="honest">Sem promessa de renda: quanto entra depende de público, constância e testes. O que este formato garante é o desenho certo para tentar — custo baixo, zero atendimento e um motivo para a pessoa voltar amanhã e trazer outra junto.</p>
+          </div>
+        </section>
+      </div>
+    </main>
+
+    <footer>
+      <p class="brand">A Chave do Dia</p>
+      <p>Um brinquedo de escolha, sol e movimento. As frases são inspiração para o dia, não substituem suas decisões, seu médico nem seu bom senso. Amanhã tem chave nova — volte e traga alguém com você.</p>
+    </footer>
+
+    <script>
+      var FRASES_SIM = [
+        { t: "Movimento", p: "A porta que você procura se abre pelo lado de quem caminha. Dê o primeiro passo hoje, mesmo pequeno." },
+        { t: "Escolha", p: "Você já sabe a resposta; só estava esperando permissão. Considere-se autorizado pelo sol." },
+        { t: "Prosperidade", p: "Prosperidade gosta de movimento: ofereça algo bom ao mundo hoje e observe o que volta." },
+        { t: "Boa sorte", p: "A sorte costuma visitar quem já está de pé e de porta aberta. Levante e abra." },
+        { t: "Amor", p: "Diga hoje a palavra gentil que você vem guardando. Amor também se cultiva em voz alta." },
+        { t: "Saúde", p: "Seu corpo pediu movimento e luz. Dez minutos de caminhada valem mais que uma hora de preocupação." },
+        { t: "Proteção", p: "Avançar com o coração limpo é a melhor proteção. Vá, mas vá leve." },
+        { t: "Movimento", p: "Água parada não reflete o céu. Mexa uma peça do tabuleiro ainda hoje." },
+        { t: "Escolha", p: "Entre o medo e a curiosidade, escolha a curiosidade. Ela paga melhor." },
+        { t: "Prosperidade", p: "Uma ideia guardada não rende. Mostre a sua para alguém hoje, sem pedir desculpa por ela." },
+        { t: "Boa sorte", p: "Hoje o vento sopra a favor de quem tenta. Tente uma vez a mais." },
+        { t: "Amor", p: "Alguém perto de você floresce com um elogio sincero. Seja o sol dessa pessoa hoje." },
+        { t: "Saúde", p: "Respire fundo três vezes antes de responder. Calma também é força." },
+        { t: "Proteção", p: "Diga sim ao que te fortalece e o resto perde o caminho até você." },
+        { t: "Movimento", p: "O caminho aparece depois do passo, não antes. Confie nas suas pernas." },
+        { t: "Escolha", p: "Escolher é acender a luz do quarto. De repente, tudo fica mais simples de ver." },
+        { t: "Prosperidade", p: "Cuide bem do que já tem e o que vem encontra a casa arrumada." },
+        { t: "Boa sorte", p: "Um encontro de hoje pode virar uma porta amanhã. Esteja presente e sorrindo." },
+        { t: "Amor", p: "Amor-próprio também é amor: faça hoje uma coisa boa só por você." },
+        { t: "Saúde", p: "Sol na pele, água no copo, verde nos olhos. Receita simples, dia melhor." },
+        { t: "Proteção", p: "Sua alegria é um escudo bonito. Não entregue ela a qualquer conversa." },
+        { t: "Movimento", p: "Dance uma música inteira, nem que seja na cozinha. O dia muda de ritmo junto." },
+        { t: "Escolha", p: "O talvez acabou de expirar. Hoje é dia de sim." },
+        { t: "Prosperidade", p: "Quem planta com alegria colhe sem pressa. Plante uma semente de projeto hoje." }
+      ];
+
+      var FRASES_NAO = [
+        { t: "Proteção", p: "Nem toda porta fechada é recusa; algumas são proteção disfarçada de espera." },
+        { t: "Escolha", p: "Dizer não hoje é guardar energia para o sim que realmente importa." },
+        { t: "Saúde", p: "Seu corpo pediu pausa, não preguiça. Ouça antes que ele precise gritar." },
+        { t: "Movimento", p: "Até o rio faz curva para continuar. Recuar um passo também é caminho." },
+        { t: "Amor", p: "Quem te ama de verdade entende o seu não. E quem não entende, ensinou algo." },
+        { t: "Prosperidade", p: "Não comprar por impulso hoje é prosperidade em estado puro." },
+        { t: "Boa sorte", p: "A sorte também mora no desvio. O atalho de hoje podia ser o buraco de amanhã." },
+        { t: "Proteção", p: "Feche a janela para o barulho e abra para a brisa. Selecione o que entra." },
+        { t: "Escolha", p: "Esperar com intenção não é ficar parado; é mirar melhor." },
+        { t: "Saúde", p: "Durma sobre o assunto. Amanhã a resposta acorda junto com você." },
+        { t: "Movimento", p: "Solte o que pesa e a caminhada fica leve na hora. Menos bagagem, mais estrada." },
+        { t: "Amor", p: "Antes de procurar amor lá fora, arrume a casa de dentro com carinho." },
+        { t: "Prosperidade", p: "Guardar um pouco hoje é plantar sombra para o futuro. Comece pequeno." },
+        { t: "Boa sorte", p: "O não de hoje pode ser o livramento que você só entende depois. Agradeça e siga." },
+        { t: "Proteção", p: "Nem toda conversa merece a sua energia. Preserve a sua luz para quem soma." },
+        { t: "Escolha", p: "A pausa certa vale mais que a pressa errada. Respire e recalcule a rota." },
+        { t: "Saúde", p: "Água, sombra e silêncio por alguns minutos. Remédio antigo, efeito novo." },
+        { t: "Movimento", p: "Organize uma gaveta, uma ideia, um canto. Ordem por fora, clareza por dentro." },
+        { t: "Amor", p: "Perdoar não é voltar; é soltar a corda que prendia você." },
+        { t: "Prosperidade", p: "Revise antes de gastar, compare antes de fechar. Bolso agradece em silêncio." },
+        { t: "Boa sorte", p: "Hoje a boa sorte usa roupa de paciência. Não apresse a colheita." },
+        { t: "Proteção", p: "Confie no incômodo que sentiu. Intuição também é uma forma de guarda." },
+        { t: "Escolha", p: "Você não precisa decidir tudo hoje. Decida só não decidir com pressa." },
+        { t: "Movimento", p: "Observe o céu por um minuto inteiro. Quem olha para cima lembra do tamanho dos sonhos." }
+      ];
+
+      var CORES = [
+        { nome: "Laranja solar", hex: "#f97316", sentido: "entusiasmo e coragem" },
+        { nome: "Amarelo dourado", hex: "#f5b301", sentido: "alegria e clareza" },
+        { nome: "Azul céu", hex: "#1f9fe0", sentido: "leveza e boas notícias" },
+        { nome: "Verde vivo", hex: "#2fae4e", sentido: "crescimento e saúde" },
+        { nome: "Rosa flor", hex: "#ff7ab6", sentido: "carinho e gentileza" },
+        { nome: "Turquesa", hex: "#14b8a6", sentido: "calma que refresca" },
+        { nome: "Coral", hex: "#ff6b57", sentido: "energia boa e presença" },
+        { nome: "Violeta suave", hex: "#8b5cf6", sentido: "imaginação e intuição" },
+        { nome: "Vermelho hibisco", hex: "#e11d48", sentido: "paixão pelo que faz" },
+        { nome: "Verde-limão", hex: "#84cc16", sentido: "recomeço e frescor" },
+        { nome: "Pêssego", hex: "#ffb38a", sentido: "acolhimento e doçura" },
+        { nome: "Magenta buganvília", hex: "#d6336c", sentido: "ousadia e celebração" },
+        { nome: "Azul piscina", hex: "#38bdf8", sentido: "descanso da mente" },
+        { nome: "Branco nuvem", hex: "#f8fafc", sentido: "página nova e paz" }
+      ];
+
+      var DESAFIOS = [
+        "Caminhe 10 minutos olhando para o céu, sem celular na mão.",
+        "Mande uma mensagem gentil para alguém que você admira.",
+        "Beba um copo grande de água agora, devagar, como um brinde ao dia.",
+        "Arrume uma gaveta ou um canto pequeno da casa.",
+        "Sorria para três pessoas hoje, de propósito.",
+        "Escreva num papel uma coisa boa que já aconteceu esta semana.",
+        "Coma uma fruta no sol, sem pressa nenhuma.",
+        "Ligue para alguém querido só para ouvir a voz.",
+        "Faça 20 agachamentos ou alongue o corpo por 3 minutos.",
+        "Plante, regue ou cuide de uma planta hoje.",
+        "Elogie o trabalho de alguém com sinceridade.",
+        "Fique 1 minuto em silêncio ouvindo os sons ao redor.",
+        "Separe uma coisa para doar e deixe o caminho mais leve.",
+        "Dance uma música inteira onde você estiver.",
+        "Anote três desejos para os próximos 30 dias.",
+        "Olhe o pôr do sol ou o céu do fim da tarde por inteiro.",
+        "Agradeça em voz alta por três coisas simples de hoje.",
+        "Faça uma pausa de 5 minutos longe de telas.",
+        "Prepare um chá ou café e tome sem fazer outra coisa junto.",
+        "Diga não a um compromisso que só pesa, com educação e firmeza.",
+        "Aprenda uma palavra nova e use ela numa conversa.",
+        "Deixe um bilhete carinhoso para alguém da casa.",
+        "Caminhe por uma rua diferente da de sempre.",
+        "Antes de dormir, imagine amanhã dando certo nos detalhes."
+      ];
+
+      var escolha = 1;
+      var giros = 0;
+      var girando = false;
+      var ultimoTexto = "";
+
+      var questionEl = document.getElementById("question");
+      var choice0 = document.getElementById("choice0");
+      var choice1 = document.getElementById("choice1");
+      var keyBtn = document.getElementById("keyBtn");
+      var keySvg = document.getElementById("keySvg");
+      var keyZone = document.getElementById("keyZone");
+      var spinBtn = document.getElementById("spinBtn");
+      var spinCount = document.getElementById("spinCount");
+      var resultCard = document.getElementById("resultCard");
+
+      function dataLocal(d) {
+        return d.getFullYear() + "-" + (d.getMonth() + 1) + "-" + d.getDate();
+      }
+      var hoje = new Date();
+      var amanha = new Date(hoje.getFullYear(), hoje.getMonth(), hoje.getDate() + 1);
+      var fmtLonga = new Intl.DateTimeFormat("pt-BR", { weekday: "long", day: "numeric", month: "long" });
+      var fmtCurta = new Intl.DateTimeFormat("pt-BR", { weekday: "long", day: "numeric", month: "long" });
+      document.getElementById("todayLine").textContent = fmtLonga.format(hoje);
+
+      function escolher(valor) {
+        escolha = valor;
+        choice0.setAttribute("aria-pressed", valor === 0 ? "true" : "false");
+        choice1.setAttribute("aria-pressed", valor === 1 ? "true" : "false");
+      }
+      choice0.addEventListener("click", function () { escolher(0); });
+      choice1.addEventListener("click", function () { escolher(1); });
+
+      function hash(texto) {
+        var h = 2166136261;
+        for (var i = 0; i < texto.length; i++) {
+          h ^= texto.charCodeAt(i);
+          h = Math.imul(h, 16777619);
+        }
+        return h >>> 0;
+      }
+      function sorteio(seed, deslocamento, total) {
+        return hash(seed + "#" + deslocamento) % total;
+      }
+
+      function faiscas() {
+        var cores = ["#ffb703", "#f97316", "#ffd23f", "#57c96b", "#38bdf8", "#ff7ab6"];
+        for (var i = 0; i < 22; i++) {
+          var s = document.createElement("span");
+          s.className = "spark";
+          var angulo = (Math.PI * 2 * i) / 22 + Math.random() * 0.4;
+          var dist = 78 + Math.random() * 46;
+          s.style.setProperty("--dx", Math.cos(angulo) * dist + "px");
+          s.style.setProperty("--dy", Math.sin(angulo) * dist + "px");
+          s.style.background = cores[i % cores.length];
+          keyZone.appendChild(s);
+          (function (el) { setTimeout(function () { el.remove(); }, 1000); })(s);
+        }
+      }
+
+      function escapar(texto) {
+        return texto.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+      }
+
+      function mostrarResultado() {
+        var pergunta = questionEl.value.trim().toLowerCase();
+        var seed = dataLocal(hoje) + "|" + escolha + "|" + pergunta;
+        var lista = escolha === 1 ? FRASES_SIM : FRASES_NAO;
+        var frase = lista[sorteio(seed, "frase", lista.length)];
+        var cor = CORES[sorteio(seed, "cor", CORES.length)];
+        var numero = sorteio(seed, "numero", 99) + 1;
+        var desafio = DESAFIOS[sorteio(seed, "desafio", DESAFIOS.length)];
+        var veredito = escolha === 1 ? "1 · SIM, avance" : "0 · NÃO, pause e proteja";
+        var perguntaOriginal = questionEl.value.trim();
+
+        ultimoTexto =
+          "A Chave do Dia girou para mim!\n" +
+          (perguntaOriginal ? "Minha pergunta: " + perguntaOriginal + "\n" : "") +
+          "Escolha: " + veredito + "\n" +
+          "\"" + frase.p + "\"\n" +
+          "Cor do dia: " + cor.nome + " (" + cor.sentido + ")\n" +
+          "Número do dia: " + numero + "\n" +
+          "Desafio leve: " + desafio + "\n" +
+          "Gire a sua chave também e volte amanhã para a próxima.";
+
+        resultCard.innerHTML =
+          '<span class="verdict' + (escolha === 0 ? " nao" : "") + '">' + veredito + "</span>" +
+          (perguntaOriginal ? '<p class="tomorrow" style="margin-top:16px">Sua pergunta: <strong>' + escapar(perguntaOriginal) + "</strong></p>" : "") +
+          '<p class="phrase">&ldquo;' + frase.p + '&rdquo;</p>' +
+          '<p class="theme-line">Tema do dia · ' + frase.t + "</p>" +
+          '<div class="gifts">' +
+            '<div class="gift"><span class="gift-label">Cor do dia</span>' +
+              '<span class="swatch" style="background:' + cor.hex + '"></span>' +
+              '<span class="gift-value">' + cor.nome + '</span>' +
+              '<span class="gift-sub">' + cor.sentido + "</span></div>" +
+            '<div class="gift"><span class="gift-label">Número do dia</span>' +
+              '<span class="gift-value" style="font-size:2.4rem;margin-top:14px">' + numero + '</span>' +
+              '<span class="gift-sub">guarde ele no bolso</span></div>' +
+            '<div class="gift gift-wide"><span class="gift-label">Sua escolha</span>' +
+              '<span class="gift-value" style="font-size:2.4rem;margin-top:14px">' + escolha + '</span>' +
+              '<span class="gift-sub">' + (escolha === 1 ? "o sim que avança" : "o não que protege") + "</span></div>" +
+          "</div>" +
+          '<div class="challenge">' +
+            '<svg width="30" height="30" viewBox="0 0 24 24" fill="none" aria-hidden="true"><circle cx="12" cy="12" r="5" fill="#ffb703"/><g stroke="#f97316" stroke-width="2.4" stroke-linecap="round"><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.5 4.5l2 2M17.5 17.5l2 2M19.5 4.5l-2 2M6.5 17.5l-2 2"/></g></svg>' +
+            '<p><span class="challenge-label">Desafio leve de hoje</span>' + desafio + "</p>" +
+          "</div>" +
+          '<div class="share-row">' +
+            '<button class="share-btn share-copy" id="copyBtn" type="button">' +
+              '<svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><rect x="9" y="9" width="12" height="12" rx="2.5"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>' +
+              "Copiar resultado</button>" +
+            '<a class="share-btn share-wa" id="waBtn" target="_blank" rel="noopener" href="https://wa.me/?text=' + encodeURIComponent(ultimoTexto) + '">' +
+              '<svg width="19" height="19" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5.1-1.3A10 10 0 1 0 12 2zm5.4 14.1c-.2.6-1.3 1.2-1.8 1.2-.5.1-1 .2-3.4-.7-2.9-1.2-4.7-4.1-4.9-4.3-.1-.2-1.1-1.5-1.1-2.9s.7-2 1-2.3c.2-.3.5-.3.7-.3h.5c.2 0 .4 0 .6.5l.9 2.1c.1.2.1.4 0 .6l-.4.6-.4.5c-.1.1-.3.3-.1.6.2.3.8 1.4 1.8 2.2 1.2 1.1 2.3 1.5 2.6 1.6.3.1.5.1.7-.1l1-1.2c.2-.3.4-.2.7-.1l2.1 1c.3.2.5.3.6.4 0 .1 0 .7-.2 1.3z"/></svg>' +
+              "Enviar no WhatsApp</a>" +
+          "</div>" +
+          '<p class="copy-feedback" id="copyFeedback" aria-live="polite"></p>' +
+          '<p class="tomorrow">A mesma pergunta, hoje, abre a mesma porta. <strong>Amanhã (' + fmtCurta.format(amanha) + ')</strong> uma chave nova espera por você — volte e traga alguém junto.</p>';
+
+        resultCard.classList.remove("reveal");
+        void resultCard.offsetWidth;
+        resultCard.classList.add("reveal");
+
+        document.getElementById("copyBtn").addEventListener("click", copiarResultado);
+        resultCard.scrollIntoView({ behavior: "smooth", block: "center" });
+      }
+
+      function copiarResultado() {
+        var feedback = document.getElementById("copyFeedback");
+        function sucesso() { feedback.textContent = "Copiado! Cole onde quiser e espalhe a chave de hoje."; }
+        function falha() { feedback.textContent = "Não consegui copiar automaticamente — selecione o texto do resultado e copie manualmente."; }
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(ultimoTexto).then(sucesso, function () { copiarManual(sucesso, falha); });
+        } else {
+          copiarManual(sucesso, falha);
+        }
+      }
+      function copiarManual(sucesso, falha) {
+        var ta = document.createElement("textarea");
+        ta.value = ultimoTexto;
+        ta.style.position = "fixed";
+        ta.style.opacity = "0";
+        document.body.appendChild(ta);
+        ta.select();
+        try {
+          if (document.execCommand("copy")) { sucesso(); } else { falha(); }
+        } catch (e) { falha(); }
+        ta.remove();
+      }
+
+      function girar() {
+        if (girando) return;
+        girando = true;
+        spinBtn.disabled = true;
+        spinBtn.textContent = "Girando...";
+        keySvg.classList.remove("girando");
+        void keySvg.getBoundingClientRect();
+        keySvg.classList.add("girando");
+        faiscas();
+        setTimeout(faiscas, 420);
+        setTimeout(function () {
+          giros++;
+          mostrarResultado();
+          spinCount.textContent = giros === 1
+            ? "Você girou a chave 1 vez nesta visita. Troque a pergunta ou a escolha para abrir outra porta."
+            : "Você girou a chave " + giros + " vezes nesta visita. Cada pergunta abre uma porta diferente.";
+          spinBtn.disabled = false;
+          spinBtn.textContent = "Girar de novo";
+          girando = false;
+        }, 1180);
+      }
+
+      spinBtn.addEventListener("click", girar);
+      keyBtn.addEventListener("click", girar);
+      questionEl.addEventListener("keydown", function (e) {
+        if (e.key === "Enter") { e.preventDefault(); girar(); }
+      });
+    </script>
+  </body>
+</html>
